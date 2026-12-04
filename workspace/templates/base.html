@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}Freight Desk{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'workspace/desk.css' %}">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast">
+      <div class="bar">
+        <a class="brand" href="{% url 'home' %}">
+          <span class="mark" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i></span>Freight Desk</a>
+          {% if member %}
+            <nav aria-label="Main">
+              <a {% if request.resolver_match.url_name != 'team' %}aria-current="page"{% endif %}
+                 href="{% url 'jobs' member.company_id %}">Shipments</a>
+              {% if member.role == "owner" %}
+                <a {% if request.resolver_match.url_name == 'team' %}aria-current="page"{% endif %}
+                   href="{% url 'team' member.company_id %}">Team</a>
+              {% endif %}
+            </nav>
+          {% endif %}
+          <div class="account">
+            {% if member %}
+              <a href="{% url 'home' %}?choose=1" title="Choose workspace">{{ member.company.name }}</a>
+            {% endif %}
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="link inverse">Sign out</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </header>
+      <main id="main">
+        {% for message in messages %}
+          <p role="status" class="notice">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </main>
+    </body>
+  </html>

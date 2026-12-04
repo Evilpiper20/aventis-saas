@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Accept invitation · Freight Desk{% endblock %}
+{% block content %}
+  <div class="auth">
+    <div>
+      <p class="eyebrow">Staff invitation</p>
+      <h1>Join {{ invite.company.name }}</h1>
+      <p class="lead">Invitation for {{ invite.email }} as {{ invite.get_role_display }}.</p>
+    </div>
+    <section class="panel">
+      {% if existing and not user.is_authenticated %}
+        <a class="button primary"
+           href="{% url 'login' %}?next={{ request.path|urlencode }}">Sign in to accept</a>
+      {% else %}
+        <form method="post">
+          {% csrf_token %}
+          {% if form %}{{ form.as_p }}{% endif %}
+          <button class="primary">Accept invitation</button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

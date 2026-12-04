@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Freight Desk{% endblock %}
+{% block content %}
+  <div class="auth">
+    <div class="intro">
+      <p class="eyebrow">Freight operations</p>
+      <h1>Sign in to your workspace</h1>
+      <p class="lead">Open your shipment register and work with your forwarding team.</p>
+    </div>
+    <section class="panel">
+      <form method="post">
+        {% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}">
+        <button class="primary">Sign in</button>
+      </form>
+      <p class="after">Setting up a company? <a href="{% url 'register' %}">Create a workspace</a>
+      </p>
+    </section>
+  </div>
+{% endblock %}

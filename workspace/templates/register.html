@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Create workspace · Freight Desk{% endblock %}
+{% block content %}
+  <div class="auth">
+    <div class="intro">
+      <p class="eyebrow">Company setup</p>
+      <h1>Create a workspace</h1>
+      <p class="lead">You’ll be the company owner. You can invite colleagues and assign their roles after setup.</p>
+    </div>
+    <section class="panel">
+      <form method="post">
+        {% csrf_token %}{{ company_form.as_p }}{% if account %}{{ account.as_p }}{% endif %}
+        <button class="primary">Create workspace</button>
+      </form>
+      {% if not user.is_authenticated %}
+        <p class="after">
+          <a href="{% url 'login' %}">Sign in to an existing account</a>
+        </p>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

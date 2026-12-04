@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}New shipment · Freight Desk{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'jobs' member.company_id %}">← Shipment register</a>
+  <div class="auth">
+    <div>
+      <p class="eyebrow">{{ member.company.name }}</p>
+      <h1>New shipment</h1>
+      <p class="lead">Record a sea freight booking. The job will appear in this workspace as a manual entry.</p>
+    </div>
+    <section class="panel">
+      <form method="post">
+        {% csrf_token %}{{ form.as_p }}<button class="primary">Create shipment</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

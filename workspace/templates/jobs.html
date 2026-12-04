@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Shipment register · Freight Desk{% endblock %}
+{% block content %}
+  <p class="eyebrow">{{ member.company.name }}</p>
+  <div class="heading">
+    <div>
+      <h1>Shipment register</h1>
+      <p class="lead">Sea import and export jobs</p>
+    </div>
+    <div class="actions">
+      {% if member.can_export %}
+        <a class="button secondary"
+           href="{% url 'export' member.company_id %}?{{ request.GET.urlencode }}">Export CSV</a>
+      {% endif %}
+      {% if member.can_create_job %}
+        <a class="button primary"
+           href="{% url 'create_job' member.company_id %}">+ New shipment</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="metrics">
+    <a href="{% url 'jobs' member.company_id %}">
+      <span>All shipments</span>
+      <b>
+      {{ total }}</b>
+    </a>
+    {% for code,label,count in counts %}
+      <a href="?status={{ code }}">
+        <span>
+          <i class="dot {{ code }}"></i>
+        {{ label }}</span>
+        <b>
+        {{ count }}</b>
+      </a>
+    {% endfor %}
+  </div>
+  <div class="panel register">
+    <form method="get" class="filters">
+      <div class="search">
+        <label for="q">Search shipments</label>
+        <input type="search"
+               id="q"
+               name="q"
+               value="{{ request.GET.q }}"
+               placeholder="Job, customer or port">
+      </div>
+      <div>
+        <label for="status">Status</label>
+        <select name="status" id="status">
+          <option value="">All statuses</option>
+          {% for code,label in statuses %}
+            <option value="{{ code }}"
+                    {% if request.GET.status == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="secondary">Apply</button>
+      {% if request.GET.q or request.GET.status %}
+        <a href="{% url 'jobs' member.company_id %}">Clear</a>
+      {% endif %}
+    </form>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Job reference</th>
+            <th>Customer</th>
+            <th>Route</th>
+            <th>Status</th>
+            <th>ETA</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+            <tr>
+              <td>
+                <a class="ref" href="{% url 'job' member.company_id job.pk %}">{{ job.reference }}</a>
+                <small>{{ job.get_direction_display }} · {{ job.load_type }}</small>
+              </td>
+              <td>
+                {{ job.customer }}<small>
+                {% if job.is_sample %}Fictional sample{% else %}Manual entry{% endif %}
+                </small>
+              </td>
+              <td>
+                {{ job.origin }} <span aria-label="to">→</span> {{ job.destination }}
+              </td>
+              <td>
+                <span class="pill {{ job.status }}">
+                  <i class="dot {{ job.status }}"></i>
+                {{ job.get_status_display }}</span>
+              </td>
+              <td class="date">{{ job.eta|date:"d M Y"|default:"—" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td class="empty" colspan="5">
+              {% if request.GET.q or request.GET.status %}No shipments match these filters. <a href="{% url 'jobs' member.company_id %}">Clear filters</a>
+          {% else %}No shipments yet.{% if member.can_create_job %} <a href="{% url 'create_job' member.company_id %}">Create the first shipment</a>.{% endif %}
+          {% endif %}
+        </td>
+      </tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+{% endblock %}

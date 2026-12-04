@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ job.reference }} · Freight Desk{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'jobs' member.company_id %}">← Shipment register</a>
+  <p class="eyebrow">{{ job.get_direction_display }} · {{ job.load_type }}</p>
+  <div class="heading">
+    <div>
+      <h1>{{ job.reference }}</h1>
+      <p class="lead">{{ job.origin }} → {{ job.destination }}</p>
+    </div>
+    <span class="pill {{ job.status }}">
+      <i class="dot {{ job.status }}"></i>
+    {{ job.get_status_display }}</span>
+  </div>
+  <div class="columns">
+    <section class="panel">
+      <h2>Shipment details</h2>
+      <dl>
+        <dt>Customer</dt>
+        <dd>
+          {{ job.customer }}
+        </dd>
+        <dt>Estimated arrival</dt>
+        <dd>
+          {{ job.eta|date:"d M Y"|default:"Pending" }}
+        </dd>
+        <dt>Data source</dt>
+        <dd>
+          {% if job.is_sample %}Fictional sample{% else %}Manual entry{% endif %}
+        </dd>
+        <dt>Workspace</dt>
+        <dd>
+          {{ member.company.name }}
+        </dd>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>Documents</h2>
+      {% for doc in job.documents.all %}
+        <a class="rowlink"
+           href="{% url 'download' member.company_id job.pk doc.pk %}">
+          {{ doc.title }} <span>Download TXT ↓</span>
+        </a>
+      {% empty %}
+        <p>No documents on this shipment.</p>
+      {% endfor %}
+    </section>
+  </div>
+{% endblock %}

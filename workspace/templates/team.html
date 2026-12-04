@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Workspace team · Freight Desk{% endblock %}
+{% block content %}
+  <p class="eyebrow">{{ member.company.name }}</p>
+  <div class="heading">
+    <h1>Workspace team</h1>
+  </div>
+  {% if invite_url %}
+    <section class="notice">
+      <label for="invite-link">Invitation ready. Share this private link with your colleague.</label>
+      <input class="invite" id="invite-link" readonly value="{{ invite_url }}">
+      <small>Valid for seven days. Sending a new invitation replaces the previous one.</small>
+    </section>
+  {% endif %}
+  <div class="columns">
+    <section class="panel">
+      <h2>Members</h2>
+      {% for m in staff %}
+        <div class="memberrow">
+          <span>{{ m.user.username }}</span>
+          {% if m.role == "owner" %}
+            <strong>Owner</strong>
+          {% else %}
+            <form method="post" action="{% url 'change_role' member.company_id m.pk %}">
+              {% csrf_token %}
+              <select name="role" aria-label="Role for {{ m.user.username }}">
+                {% for code,label in roles %}
+                  <option value="{{ code }}" {% if code == m.role %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button class="secondary">Save</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Invite a colleague</h2>
+      <form method="post">
+        {% csrf_token %}{{ form.as_p }}<button class="primary">Create invitation link</button>
+      </form>
+    </section>
+  </div>
+  <section class="panel spaced">
+    <h2>Pending invitations</h2>
+    {% for i in pending %}
+      <div class="memberrow">
+        <span>
+          {{ i.email }} <small>{{ i.get_role_display }} · Expires {{ i.expires_at|date:"d M Y" }}</small></span>
+        <form method="post" action="{% url 'revoke' member.company_id i.pk %}">
+          {% csrf_token %}
+          <button class="secondary">Revoke</button>
+        </form>
+      </div>
+    {% empty %}
+      <p>No pending invitations.</p>
+    {% endfor %}
+  </section>
+{% endblock %}
